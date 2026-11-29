@@ -6,9 +6,101 @@ input,select,textarea{font-size:16px}
 .btn,.nav{min-height:44px}
 .order{width:100%;text-align:left;color:inherit;font:inherit;display:block}
 .metric strong{overflow-wrap:anywhere}
+.work-options{display:grid;gap:4px;margin:4px 0 10px}
+.work-options[hidden]{display:none}
+.work-option{min-height:44px;text-align:left;overflow-wrap:anywhere}
 </style></head><body><header><div><h1>Masterbox</h1><div class="sub">Учёт заказов и прибыли</div></div><button class="btn primary tiny" id="addTop">+ Заказ</button></header><main class="wrap" id="app"></main><nav class="bottom" aria-label="Разделы"><button class="nav active" data-tab="home"><b>▦</b>Главная</button><button class="nav" data-tab="orders"><b>🚘</b>Заказы</button><button class="nav" data-tab="finance"><b>₽</b>Финансы</button><button class="nav" data-tab="settings"><b>⚙</b>Данные</button></nav><input type="file" id="importFile" accept=".json,application/json" class="hidden"><script>
 'use strict';
 const STORE='atelier_orders_v1',SETTINGS='atelier_settings_v1';
+// Service names from prais_avtoservisa_korolev_obnovlen_06.xlsx (column «Работа»).
+const serviceNames = [
+  "Диагностика ходовой",
+  "Замена масла в двигателе",
+  "Снятие / установка защиты",
+  "Замена масла с промывкой двигателя",
+  "Замена воздушного фильтра",
+  "Замена салонного фильтра",
+  "Замена прокладки клапанной крышки",
+  "Замена ремня ГРМ",
+  "Замена сальника распредвала/коленвала при снятом ГРМ (1 шт.)",
+  "Замена заднего сальника коленвала",
+  "Замена передней опоры двигателя",
+  "Замена задней опоры двигателя",
+  "Замена опоры двигателя / КПП",
+  "Замена бензобака",
+  "Замена бензонасоса без снятия бака",
+  "Замена топливного фильтра",
+  "Замена свечей зажигания (комплект)",
+  "Замена катушки зажигания",
+  "Замена основного радиатора",
+  "Замена антифриза",
+  "Замена термостата",
+  "Замена электровентилятора",
+  "Замена ремня генератора",
+  "Замена патрубка охлаждения (1 шт.)",
+  "Замена радиатора отопителя",
+  "Замена электродвигателя отопителя",
+  "Замена приёмной трубы",
+  "Замена резонатора",
+  "Замена глушителя",
+  "Замена прокладки впускного/выпускного коллектора",
+  "Замена масла МКПП",
+  "Замена масла АКПП с фильтром на установке",
+  "Замена сцепления",
+  "Замена сальника привода (1 шт.)",
+  "Замена главного цилиндра сцепления",
+  "Замена рабочего цилиндра сцепления",
+  "Замена тормозной жидкости в приводе сцепления",
+  "Снятие / установка карданного вала",
+  "Замена масла в заднем мосту",
+  "Замена амортизатора (1 шт.)",
+  "Замена пружины (1 шт.)",
+  "Замена ступичного подшипника (1 шт.)",
+  "Замена ступичного подшипника (1 сторона)",
+  "Замена ШРУС / пыльника",
+  "Замена верхнего рычага (1 шт.)",
+  "Замена нижнего рычага (1 шт.)",
+  "Замена сайлентблока (1 шт.)",
+  "Замена втулок стабилизатора (комплект)",
+  "Замена стойки стабилизатора (1 шт.)",
+  "Замена шаровой опоры (1 шт.)",
+  "Замена рулевой рейки",
+  "Замена пыльника рулевой тяги",
+  "Замена рулевой тяги (1 шт.)",
+  "Замена рулевого наконечника (1 шт.)",
+  "Диагностика барабанных тормозов со снятием (1 шт.)",
+  "Замена тормозной жидкости",
+  "Замена передних колодок",
+  "Замена передних дисков (комплект)",
+  "Замена тормозного шланга",
+  "Замена задних дисковых колодок",
+  "Профилактика тормозной системы (1 ось)",
+  "Замена троса стояночного тормоза",
+  "Регулировка стояночного тормоза",
+  "Прокачка тормозной системы",
+  "Проточка тормозного диска",
+  "Снятие / установка генератора или стартера",
+  "Диагностика кондиционера на утечки",
+  "Диски + колодки с обслуживанием (1 ось)",
+  "Антикор комплексный с материалами",
+  "Лёгкая полировка кузова",
+  "Оклейка фар плёнкой (пара)",
+  "Комплексный проект / организация ремонта",
+  "Замена передней пружины подвески (1 шт.)",
+  "Замена цепи ГРМ",
+  "Замена переднего сальника коленвала (1 шт.)",
+  "Замена приводного ремня",
+  "Замена прокладки ГБЦ",
+  "Снятие / установка ГБЦ",
+  "Снятие / установка двигателя",
+  "Капитальный ремонт двигателя",
+  "Замена водяной помпы",
+  "Замена расширительного бачка",
+  "Опрессовка системы охлаждения",
+  "Промывка системы охлаждения"
+];
+const normalizeService = name => name.toLowerCase().replaceAll('ё','е').trim();
+
 const statuses={working:'В работе',parts:'Ожидание запчастей',ready:'Готов к выдаче',closed:'Закрыт'};
 const defaults={employee:'Механик',percent:50};
 let orders=[],settings={...defaults},tab='home',editId=null,filter='all',search='';
@@ -92,7 +184,7 @@ function settingsView(){el.innerHTML=`<h2>Настройки и сохранно
 function newOrder(){editId='new';render()}
 function openOrder(id){editId=id;render();scrollTo(0,0)}
 function fields(o){return `<div class="grid2"><div><label>Автомобиль *</label><input name="car" required placeholder="VW Tiguan 2018" value="${esc(o.car)}"></div><div><label>Госномер</label><input name="plate" placeholder="А123АА" value="${esc(o.plate)}"></div><div><label>Клиент</label><input name="client" placeholder="Имя" value="${esc(o.client)}"></div><div><label>Телефон</label><input name="phone" type="tel" value="${esc(o.phone)}"></div><div><label>Дата заказа</label><input name="date" type="date" value="${esc(o.date)}"></div><div><label>Статус</label><select name="status">${Object.entries(statuses).map(([k,v])=>`<option value="${k}" ${o.status===k?'selected':''}>${v}</option>`).join('')}</select></div></div><label>VIN</label><input name="vin" value="${esc(o.vin)}"><label>Комментарий / что сделать</label><textarea name="notes">${esc(o.notes)}</textarea>`}
-function rowWork(x,i){return `<div class="item work"><div class="row between"><b>Работа ${i+1}</b><button class="btn tiny danger" data-remove="work:${i}">Удалить</button></div><label>Название работы</label><input data-key="name" value="${esc(x.name)}" placeholder="Замена колодок с обслуживанием"><div class="grid2"><div><label>Стоимость за шт., ₽</label><input type="number" min="0" step="0.01" data-key="price" placeholder="0" value="${optionalNumber(x.price)}"></div><div><label>Количество</label><input type="number" min="0.01" step="0.01" data-key="qty" value="${num(x.qty||1)}"></div><div><label>Исполнитель</label><select data-key="performer"><option value="owner" ${x.performer!=='employee'?'selected':''}>Я</option><option value="employee" ${x.performer==='employee'?'selected':''}>${esc(settings.employee)}</option></select></div><div><label>% сотруднику</label><input type="number" min="0" max="100" step="0.01" data-key="percent" placeholder="0" value="${optionalNumber(x.percent??settings.percent)}"></div></div></div>`}
+function rowWork(x,i){return `<div class="item work"><div class="row between"><b>Работа ${i+1}</b><button class="btn tiny danger" data-remove="work:${i}">Удалить</button></div><label>Название работы</label><div class="work-name"><input data-key="name" value="${esc(x.name)}" placeholder="Замена колодок с обслуживанием" aria-label="Название работы" autocomplete="off"><div class="work-options" role="group" aria-label="Работы из прайса" hidden></div></div><div class="grid2"><div><label>Стоимость за шт., ₽</label><input type="number" min="0" step="0.01" data-key="price" placeholder="0" value="${optionalNumber(x.price)}"></div><div><label>Количество</label><input type="number" min="0.01" step="0.01" data-key="qty" value="${num(x.qty||1)}"></div><div><label>Исполнитель</label><select data-key="performer"><option value="owner" ${x.performer!=='employee'?'selected':''}>Я</option><option value="employee" ${x.performer==='employee'?'selected':''}>${esc(settings.employee)}</option></select></div><div><label>% сотруднику</label><input type="number" min="0" max="100" step="0.01" data-key="percent" placeholder="0" value="${optionalNumber(x.percent??settings.percent)}"></div></div></div>`}
 function rowPart(x,i){return `<div class="item part"><div class="row between"><b>Запчасть ${i+1}</b><button class="btn tiny danger" data-remove="part:${i}">Удалить</button></div><label>Название</label><input data-key="name" value="${esc(x.name)}" placeholder="Фильтр масляный"><div class="grid2"><div><label>Закупка за шт., ₽</label><input data-key="cost" type="number" min="0" step="0.01" placeholder="0" value="${optionalNumber(x.cost)}"></div><div><label>Продажа за шт., ₽</label><input data-key="sell" type="number" min="0" step="0.01" placeholder="0" value="${optionalNumber(x.sell)}"></div><div><label>Количество</label><input data-key="qty" type="number" min="0.01" step="0.01" value="${num(x.qty||1)}"></div><div><label>Статус запчасти</label><select data-key="state"><option value="needed" ${x.state==='needed'?'selected':''}>Нужно заказать</option><option value="ordered" ${x.state==='ordered'?'selected':''}>Заказана</option><option value="received" ${x.state==='received'?'selected':''}>Получена</option><option value="installed" ${x.state==='installed'?'selected':''}>Установлена</option></select></div></div></div>`}
 function rowExpense(x,i){return `<div class="item expense"><div class="row between"><b>Расход ${i+1}</b><button class="btn tiny danger" data-remove="expense:${i}">Удалить</button></div><div class="grid2"><div><label>Название</label><input data-key="name" value="${esc(x.name)}" placeholder="Расходники"></div><div><label>Сумма, ₽</label><input data-key="amount" type="number" min="0" step="0.01" placeholder="0" value="${optionalNumber(x.amount)}"></div></div></div>`}
 function renderEditor(){const o=editId==='new'?{id:'new',car:'',plate:'',client:'',phone:'',vin:'',date:today(),status:'working',notes:'',works:[],parts:[],expenses:[],paid:0,salaryPaid:0}:orders.find(o=>o.id===editId);if(!o){editId=null;render();return}el.innerHTML=`<div class="row between"><h2>${editId==='new'?'Новый заказ':'Редактирование заказа'}</h2>${btn('Назад','cancel','tiny')}</div><form id="editor"><div class="card"><h3>Автомобиль и клиент</h3>${fields(o)}</div><section class="section"><div class="sectionhead"><h3>Работы</h3>${btn('+ Работа','addWork','tiny')}</div><div id="works">${(o.works||[]).map(rowWork).join('')}</div></section><section class="section"><div class="sectionhead"><h3>Запчасти</h3>${btn('+ Запчасть','addPart','tiny')}</div><div id="parts">${(o.parts||[]).map(rowPart).join('')}</div></section><section class="section"><div class="sectionhead"><h3>Прямые расходы</h3>${btn('+ Расход','addExpense','tiny')}</div><div id="expenses">${(o.expenses||[]).map(rowExpense).join('')}</div></section><div class="card"><h3>Оплаты</h3><div class="grid2"><div><label>Клиент уже оплатил, ₽</label><input name="paid" type="number" min="0" step="0.01" placeholder="0" value="${optionalNumber(o.paid)}"></div><div><label>Уже выплачено механику, ₽</label><input name="salaryPaid" type="number" min="0" step="0.01" placeholder="0" value="${optionalNumber(o.salaryPaid)}"></div></div><p class="sub">Суммы накопительные, не отдельные платежи.</p></div><div class="card" id="estimate"></div><button class="btn primary full" type="submit">💾 Сохранить заказ</button>${editId!=='new'?`<button type="button" class="btn danger full" style="margin-top:12px" data-action="delete">Удалить заказ</button>`:''}</form>`;document.getElementById('editor').addEventListener('input',estimate);document.getElementById('editor').addEventListener('change',estimate);document.getElementById('editor').addEventListener('submit',submitOrder);estimate()}
@@ -131,6 +223,59 @@ function validBackup(records) {
       Array.isArray(rows) && rows.every(row => row && typeof row === 'object' && !Array.isArray(row)));
   });
 }
+
+function serviceMatches(query) {
+  const words = normalizeService(query).split(/\s+/);
+  if (words.join('').length < 2) return [];
+  return serviceNames.filter(name => {
+    const normalized = normalizeService(name);
+    return words.every(word => normalized.includes(word));
+  }).slice(0, 6);
+}
+
+function showServiceMatches(input) {
+  const options = input.nextElementSibling;
+  const matches = serviceMatches(input.value);
+  options.innerHTML = matches.map(name =>
+    `<button type="button" class="btn work-option">${esc(name)}</button>`
+  ).join('');
+  options.hidden = matches.length === 0 || (matches.length === 1 && matches[0] === input.value);
+}
+
+el.addEventListener('input', event => {
+  if (event.target.matches('.work-name input')) showServiceMatches(event.target);
+});
+
+el.addEventListener('focusin', event => {
+  if (event.target.matches('.work-name input')) showServiceMatches(event.target);
+});
+
+el.addEventListener('focusout', event => {
+  const field = event.target.closest('.work-name');
+  if (field && !field.contains(event.relatedTarget)) field.querySelector('.work-options').hidden = true;
+});
+
+el.addEventListener('pointerdown', event => {
+  if (event.target.closest('.work-option')) event.preventDefault();
+});
+
+el.addEventListener('click', event => {
+  const option = event.target.closest('.work-option');
+  if (!option) return;
+  const field = option.closest('.work-name');
+  const input = field.querySelector('input');
+  input.value = option.textContent;
+  input.focus();
+  field.querySelector('.work-options').hidden = true;
+  estimate();
+});
+
+el.addEventListener('keydown', event => {
+  const field = event.target.closest('.work-name');
+  if (!field || event.key !== 'Escape') return;
+  field.querySelector('input').focus();
+  field.querySelector('.work-options').hidden = true;
+});
 
 load();render();
 </script></body></html>
