@@ -1,17 +1,159 @@
-<!doctype html><html lang="ru"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><meta name="theme-color" content="#121b2d"><title>Masterbox — учёт автосервиса</title><style>
-:root{font-family:system-ui,-apple-system,'Segoe UI',sans-serif;color:#eaf0f9;background:#0b1220;font-size:15px}*{box-sizing:border-box}body{margin:0;background:#0b1220}button,input,select,textarea{font:inherit}button{cursor:pointer}button:disabled{opacity:.5}header{position:sticky;top:0;z-index:5;background:#101a2deF;backdrop-filter:blur(12px);border-bottom:1px solid #253249;padding:14px max(16px,env(safe-area-inset-left));display:flex;align-items:center;justify-content:space-between}h1{font-size:19px;margin:0}h2{font-size:19px;margin:0 0 14px}h3{font-size:15px;margin:0 0 8px}.sub{color:#95a6c1;font-size:12px}.wrap{max-width:850px;margin:auto;padding:18px 14px 100px}.btn{border:1px solid #35455d;border-radius:11px;padding:10px 13px;color:#ecf3fd;background:#1d2a40;font-weight:650}.primary{background:#39b8a0;color:#06211e;border-color:#39b8a0}.danger{color:#ffc5c7;border-color:#813945;background:#42242e}.tiny{font-size:12px;padding:7px 10px}.full{width:100%}.row{display:flex;align-items:center;gap:9px}.between{justify-content:space-between}.muted{color:#9eafc9}.card{background:#152137;border:1px solid #2a3c55;border-radius:16px;padding:15px;margin-bottom:12px}.metrics{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}.metric{background:#17263e;padding:14px;border-radius:14px;border:1px solid #293e5c}.metric strong{display:block;font-size:23px;margin-top:5px;font-variant-numeric:tabular-nums}.metric span{font-size:12px;color:#a7b7d0}.green{color:#6de3bd}.orange{color:#f8be6f}.red{color:#ff9999}.tabs{display:flex;gap:7px;overflow:auto;margin:17px 0}.tab{white-space:nowrap;border:1px solid #2d3f58;border-radius:10px;color:#bfcee2;background:transparent;padding:10px 13px}.tab.active{background:#2a3a55;color:white;border-color:#6e88a7}.chip{font-size:11px;padding:5px 8px;border:1px solid #465b74;border-radius:99px;color:#c8d8ee}.badge-working{color:#7bc4ff;border-color:#27608c}.badge-parts{color:#f8bf70;border-color:#796038}.badge-ready{color:#72ddbf;border-color:#277461}.badge-closed{color:#bdc6d6;border-color:#485466}.order{cursor:pointer}.order:active{background:#20324d}.order-title{font-size:16px;font-weight:750}.order-details{display:flex;gap:10px;flex-wrap:wrap;color:#9eafc9;font-size:12px;margin-top:8px}.money{white-space:nowrap;font-variant-numeric:tabular-nums;font-weight:750}.grid2{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}label{display:block;color:#b8c8dd;font-size:12px;margin:12px 0 6px;font-weight:650}input,select,textarea{width:100%;padding:12px 11px;border-radius:10px;background:#0d1727;color:#f2f6ff;border:1px solid #394960;min-width:0}textarea{resize:vertical;min-height:70px}input:focus,select:focus,textarea:focus{outline:2px solid #31ad9b;outline-offset:1px}.item{padding:12px;border:1px solid #31445e;border-radius:10px;margin:8px 0}.item small{color:#aab9cd}.section{margin:19px 0}.sectionhead{display:flex;justify-content:space-between;align-items:center;gap:8px;margin-bottom:8px}.right{text-align:right}.empty{text-align:center;padding:30px 16px;color:#a0b2cc}.bottom{position:fixed;bottom:0;left:0;right:0;background:#101a2df5;border-top:1px solid #2b3d56;display:flex;justify-content:space-around;padding:7px 5px calc(8px + env(safe-area-inset-bottom));z-index:6}.nav{background:transparent;border:0;color:#94a6c1;font-size:11px;padding:6px 8px}.nav.active{color:#72e0cb}.nav b{display:block;font-size:21px;margin-bottom:2px}.actions{display:flex;gap:8px;flex-wrap:wrap}.notice{background:#322a19;border:1px solid #745e34;color:#ffdf99;padding:12px;border-radius:12px;font-size:12px;margin:10px 0}.statline{display:flex;justify-content:space-between;padding:9px 0;border-bottom:1px solid #2e3c52;font-size:14px}.hidden{display:none!important}.small{font-size:12px}.plus{color:#73dfc6}.line{border-top:1px solid #30425e;margin:15px 0}.bar{background:#273951;border-radius:7px;height:8px;overflow:hidden;margin-top:6px}.bar>i{display:block;background:#39b8a0;height:100%}@media(min-width:700px){.metrics{grid-template-columns:repeat(4,1fr)}.wrap{padding-bottom:110px}}@media(max-width:390px){.money{font-size:13px}.metric strong{font-size:19px}.grid2{gap:7px}}
-
-:root{font-size:16px;color-scheme:dark}
-input,select,textarea{font-size:16px}
-.btn,.nav{min-height:44px}
-.order{width:100%;text-align:left;color:inherit;font:inherit;display:block}
-.metric strong{overflow-wrap:anywhere}
-.work-options{display:grid;gap:4px;margin:4px 0 10px}
-.work-options[hidden]{display:none}
-.work-option{min-height:44px;text-align:left;overflow-wrap:anywhere;display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap}
-.work-option-price{font-size:.875rem;color:#afc1d8;white-space:nowrap}
-.repeat-order{margin:0 0 12px}
-</style></head><body><header><div><h1>Masterbox</h1><div class="sub">Учёт заказов и прибыли</div></div><button class="btn primary tiny" id="addTop">+ Заказ</button></header><main class="wrap" id="app"></main><nav class="bottom" aria-label="Разделы"><button class="nav active" data-tab="home"><b>▦</b>Главная</button><button class="nav" data-tab="orders"><b>🚘</b>Заказы</button><button class="nav" data-tab="finance"><b>₽</b>Финансы</button><button class="nav" data-tab="settings"><b>⚙</b>Данные</button></nav><input type="file" id="importFile" accept=".json,application/json" class="hidden"><script>
+<!doctype html><html lang="ru"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><meta name="theme-color" content="#171a20"><title>Masterbox — учёт автосервиса</title><style>
+:root {
+  font-family: 'Aptos', system-ui, -apple-system, 'Segoe UI', sans-serif;
+  font-size: 16px;
+  color-scheme: dark;
+  color: #f3f4f6;
+  background: #101216;
+  --surface: #1a1e25;
+  --raised: #242a34;
+  --border: #343d4b;
+  --muted: #b3bdcc;
+  --accent: #ffc166;
+}
+* { box-sizing: border-box; }
+body {
+  margin: 0;
+  height: 100vh;
+  height: 100dvh;
+  display: grid;
+  grid-template-rows: auto minmax(0, 1fr) auto;
+}
+button, input, select, textarea { font: inherit; }
+button { cursor: pointer; }
+button:disabled { opacity: .5; }
+:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+header, .bottom { background: #171a20; }
+header { border-bottom: 1px solid var(--border); }
+.topbar, .nav-inner, .content {
+  width: min(100%, 64rem);
+  margin-inline: auto;
+  padding-inline: max(16px, env(safe-area-inset-left)) max(16px, env(safe-area-inset-right));
+}
+.topbar { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding-block: 12px; }
+.brand { display: flex; align-items: center; gap: 10px; }
+.brand-mark {
+  display: grid;
+  place-items: center;
+  width: 38px;
+  height: 38px;
+  flex: none;
+  border-radius: 10px;
+  background: var(--accent);
+  color: #201408;
+  font-size: 1.2rem;
+  font-weight: 850;
+}
+h1, h2, h3 { letter-spacing: -.025em; }
+h1 { font-size: 1.25rem; margin: 0; }
+h2 { font-size: clamp(1.3rem, 4vw, 1.8rem); margin: 0 0 14px; }
+h3 { font-size: 1.05rem; margin: 0 0 8px; }
+.sub, .small { font-size: .8125rem; }
+.sub, .muted { color: var(--muted); }
+.wrap {
+  min-width: 0;
+  overflow: auto;
+  background: radial-gradient(ellipse at 85% 0%, #272019 0%, #13161c 48%, #101216 100%);
+  scroll-padding-block: 12px;
+}
+.content { padding-block: clamp(18px, 4vw, 32px); }
+.btn, .tab {
+  min-height: 44px;
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  padding: 9px 13px;
+  color: inherit;
+  background: var(--raised);
+  font-weight: 650;
+}
+.btn:hover, .tab:hover, .order:hover { border-color: #748197; }
+.primary { background: var(--accent); color: #211508; border-color: var(--accent); }
+.primary:hover { background: #ffd391; border-color: #ffd391; }
+.danger { color: #ffd0d1; border-color: #85464d; background: #3c2329; }
+.tiny { font-size: .875rem; }
+.full { width: 100%; }
+.row, .sectionhead { display: flex; align-items: center; gap: 10px; }
+.between, .sectionhead { justify-content: space-between; }
+.sectionhead { margin-bottom: 10px; }
+.sectionhead h2, .sectionhead h3, .row > h2 { margin: 0; }
+.content > .row:first-child { margin-bottom: 14px; }
+.section { margin: 22px 0; }
+.card, .item, .metric {
+  min-width: 0;
+  border: 1px solid var(--border);
+  border-radius: 15px;
+  background: var(--surface);
+}
+.card, .item { padding: clamp(13px, 3.5vw, 20px); margin-bottom: 12px; }
+.metrics, .grid2 { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; }
+.metrics { margin-bottom: 18px; }
+.metric { padding: clamp(12px, 3vw, 19px); display: grid; align-content: space-between; gap: 8px; }
+.metric:first-child { background: linear-gradient(145deg, #3b2c1e, #211e1e); border-color: #6f5338; }
+.metric span { font-size: .875rem; color: var(--muted); }
+.metric strong { font-size: clamp(1.12rem, 4.5vw, 1.85rem); letter-spacing: -.035em; font-variant-numeric: tabular-nums; overflow-wrap: anywhere; }
+.green { color: #86e4b3; }
+.orange { color: var(--accent); }
+.red { color: #ffadad; }
+.tabs { display: flex; gap: 8px; flex-wrap: wrap; margin: 12px 0 16px; }
+.tab { font-size: .875rem; background: transparent; }
+.tab.active, .nav.active { color: var(--accent); background: #3c2b1b; border-color: #765737; }
+.chip { font-size: .875rem; padding: 4px 9px; border: 1px solid; border-radius: 8px; }
+.badge-working { color: #a6d5ff; background: #202f42; border-color: #3b5876; }
+.badge-parts { color: #ffd48d; background: #352b20; border-color: #705637; }
+.badge-ready { color: #9df2c3; background: #20382d; border-color: #3f6a55; }
+.badge-closed { color: #c6cdd8; background: #2b3038; border-color: #535c6a; }
+.order { width: 100%; text-align: left; color: inherit; font: inherit; display: block; }
+.order:active { background: var(--raised); }
+.order .row { flex-wrap: wrap; }
+.order-title { font-weight: 750; overflow-wrap: anywhere; }
+.order-details { display: flex; gap: 6px 12px; flex-wrap: wrap; color: var(--muted); font-size: .8125rem; margin-top: 8px; overflow-wrap: anywhere; }
+.money { font-variant-numeric: tabular-nums; font-weight: 750; overflow-wrap: anywhere; }
+label { display: block; color: var(--muted); font-size: .875rem; margin: 9px 0 6px; font-weight: 650; }
+input, select, textarea {
+  display: block;
+  width: 100%;
+  min-width: 0;
+  max-width: 100%;
+  min-height: 46px;
+  padding: 10px 11px;
+  border-radius: 9px;
+  background: #12151a;
+  color: inherit;
+  border: 1px solid #475262;
+  font-size: max(16px, 1rem);
+}
+input[type="date"] { appearance: none; }
+input[type="date"]::-webkit-date-and-time-value { min-width: 0; text-align: start; }
+textarea { resize: vertical; min-height: 76px; }
+.grid2 > div { min-width: 0; }
+.grid2 label { overflow-wrap: anywhere; }
+.item small { color: var(--muted); }
+.empty { text-align: center; padding: 26px 14px; color: var(--muted); }
+.bottom { border-top: 1px solid var(--border); padding-bottom: env(safe-area-inset-bottom); }
+.nav-inner { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 4px; padding-block: 6px; }
+.nav { display: grid; justify-items: center; align-content: center; gap: 3px; min-height: 50px; padding: 4px 1px; border: 1px solid transparent; border-radius: 9px; color: var(--muted); background: transparent; font-size: .75rem; }
+.nav b { font-size: 1.28rem; line-height: 1; }
+.actions { display: flex; gap: 8px; flex-wrap: wrap; }
+.notice { color: var(--muted); border-left: 2px solid #765737; padding-left: 10px; font-size: .8125rem; line-height: 1.5; margin: 20px 0 0; }
+.statline { display: flex; justify-content: space-between; align-items: baseline; gap: 12px; padding: 9px 0; border-bottom: 1px solid var(--border); font-size: .875rem; }
+.statline > * { min-width: 0; overflow-wrap: anywhere; }
+.statline b { text-align: right; font-variant-numeric: tabular-nums; }
+.hidden { display: none !important; }
+.work-options { display: grid; gap: 4px; padding: 5px; margin: 5px 0 10px; border: 1px solid var(--border); border-radius: 10px; background: #12151a; }
+.work-options[hidden] { display: none; }
+.work-option { text-align: left; overflow-wrap: anywhere; display: flex; justify-content: space-between; align-items: center; gap: 4px 10px; flex-wrap: wrap; }
+.work-option-price { font-size: .875rem; color: var(--accent); }
+.repeat-order { margin: 0 0 12px; }
+@media (min-width: 700px) {
+  .metrics { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+}
+@media (max-width: 560px) {
+  .date-field, .status-field, .part-status-field { grid-column: 1 / -1; }
+}
+@media (max-width: 360px) {
+  #editor .grid2 { grid-template-columns: minmax(0, 1fr); }
+}
+</style></head><body><header><div class="topbar"><div class="brand"><span class="brand-mark" aria-hidden="true">M</span><div><h1>Masterbox</h1><div class="sub">Учёт заказов и прибыли</div></div></div><button class="btn primary tiny" id="addTop">+ Заказ</button></div></header><main class="wrap" id="workspace"><div class="content" id="app"></div></main><nav class="bottom" aria-label="Разделы"><div class="nav-inner"><button class="nav active" data-tab="home"><b aria-hidden="true">▦</b>Главная</button><button class="nav" data-tab="orders"><b aria-hidden="true">▤</b>Заказы</button><button class="nav" data-tab="finance"><b aria-hidden="true">₽</b>Финансы</button><button class="nav" data-tab="settings"><b aria-hidden="true">⚙</b>Данные</button></div></nav><input type="file" id="importFile" accept=".json,application/json" class="hidden"><script>
 'use strict';
 const STORE='atelier_orders_v1',SETTINGS='atelier_settings_v1';
 // Services and standalone labor prices from columns «Работа» and «НАША цена» in the workshop price list.
@@ -177,9 +319,9 @@ function save(nextOrders = orders, nextSettings = settings, restoring = false) {
 const totals=o=>{const work=(o.works||[]).reduce((a,x)=>a+num(x.price)*num(x.qty||1),0);const partsSell=(o.parts||[]).reduce((a,x)=>a+num(x.sell)*num(x.qty||1),0);const partsCost=(o.parts||[]).reduce((a,x)=>a+num(x.cost)*num(x.qty||1),0);const expenses=(o.expenses||[]).reduce((a,x)=>a+num(x.amount),0);const salary=(o.works||[]).reduce((a,x)=>a+(x.performer==='employee'?num(x.price)*num(x.qty||1)*Math.min(100,num(x.percent??settings.percent))/100:0),0);const roundedSalary=Math.round(salary*100)/100;return {work,partsSell,partsCost,expenses,salary:roundedSalary,revenue:work+partsSell,profit:work+partsSell-partsCost-expenses-roundedSalary,paid:num(o.paid),salaryPaid:num(o.salaryPaid)}};
 const all=()=>orders.reduce((a,o)=>{const t=totals(o);Object.keys(a).forEach(k=>a[k]+=t[k]||0);return a},{work:0,partsSell:0,partsCost:0,expenses:0,salary:0,revenue:0,profit:0,paid:0,salaryPaid:0});
 const btn=(text,onclick,klass='')=>`<button class="btn ${klass}" data-action="${onclick}">${text}</button>`;
-function nav(t){tab=t;editId=null;document.querySelectorAll('.nav').forEach(b=>b.classList.toggle('active',b.dataset.tab===t));render();scrollTo(0,0)}
+function nav(t){tab=t;editId=null;document.querySelectorAll('.nav').forEach(b=>b.classList.toggle('active',b.dataset.tab===t));render();document.getElementById('workspace').scrollTop = 0}
 function render(){if(editId!==null){renderEditor();return}if(tab==='home')home();else if(tab==='orders')orderList();else if(tab==='finance')finance();else settingsView()}
-function home(){const t=all(),open=orders.filter(o=>o.status!=='closed');el.innerHTML=`<h2>Обзор сервиса</h2><div class="metrics"><div class="metric"><span>Активных заказов</span><strong>${open.length}</strong></div><div class="metric"><span>Выручка по заказам</span><strong>${r(t.revenue)}</strong></div><div class="metric"><span>Прибыль до общих расходов</span><strong class="green">${r(t.profit)}</strong></div><div class="metric"><span>Долги клиентов</span><strong class="orange">${r(Math.max(0,t.revenue-t.paid))}</strong></div></div><div class="notice">Данные сохраняются в этом браузере на этом устройстве. Для защиты от потери регулярно делай резервную копию в разделе «Данные». Автоматической синхронизации пока нет.</div><div class="sectionhead"><h2>В работе и ожидают</h2>${btn('Все заказы','allOrders','tiny')}</div>${open.length?open.slice().sort((a,b)=>b.date.localeCompare(a.date)).map(orderCard).join(''):'<div class="card empty">Пока нет активных заказов. Создай первый!</div>'}<div class="section"><h3>Быстрые действия</h3><div class="actions">${btn('+ Новый заказ','new','primary')}${btn('Экспорт копии','backup')}</div></div>`}
+function home(){const t=all(),open=orders.filter(o=>o.status!=='closed');el.innerHTML=`<h2>Обзор сервиса</h2><div class="metrics"><div class="metric"><span>Активных заказов</span><strong>${open.length}</strong></div><div class="metric"><span>Выручка по заказам</span><strong>${r(t.revenue)}</strong></div><div class="metric"><span>Прибыль до общих расходов</span><strong class="green">${r(t.profit)}</strong></div><div class="metric"><span>Долги клиентов</span><strong class="orange">${r(Math.max(0,t.revenue-t.paid))}</strong></div></div><div class="sectionhead"><h2>В работе и ожидают</h2>${btn('Все заказы','allOrders','tiny')}</div>${open.length?open.slice().sort((a,b)=>b.date.localeCompare(a.date)).map(orderCard).join(''):'<div class="card empty">Пока нет активных заказов. Создай первый!</div>'}<div class="section"><h3>Быстрые действия</h3><div class="actions">${btn('+ Новый заказ','new','primary')}${btn('Экспорт копии','backup')}</div></div><div class="notice">Данные сохраняются в этом браузере на этом устройстве. Для защиты от потери регулярно делай резервную копию в разделе «Данные». Автоматической синхронизации пока нет.</div>`}
 function orderCard(o){const t=totals(o);return `<button type="button" class="card order" data-open="${esc(o.id)}"><div class="row between"><div class="order-title">${esc(o.car||'Автомобиль не указан')}</div><div class="money">${r(t.revenue)}</div></div><div class="order-details"><span>${esc(o.plate||'Без госномера')}</span><span>${esc(o.client||'Клиент не указан')}</span><span>${esc(o.date||'')}</span></div><div class="row between" style="margin-top:10px"><span class="chip badge-${o.status}">${esc(statuses[o.status]||'В работе')}</span><span class="small muted">Прибыль: <span class="green">${r(t.profit)}</span></span></div></button>`}
 function orderList(){let list=orders.filter(o=>(filter==='all'||o.status===filter)&&`${o.car} ${o.client} ${o.plate} ${o.phone} ${o.vin}`.toLowerCase().includes(search.toLowerCase())).sort((a,b)=>b.date.localeCompare(a.date));el.innerHTML=`<div class="row between"><h2>Заказ-наряды (${orders.length})</h2>${btn('+ Добавить','new','primary tiny')}</div><input id="search" placeholder="Поиск: авто, номер, клиент, телефон" value="${esc(search)}" aria-label="Поиск заказов"><div class="tabs" id="filters">${[['all','Все'],...Object.entries(statuses)].map(([k,v])=>`<button class="tab ${filter===k?'active':''}" data-filter="${k}">${v}</button>`).join('')}</div><div id="orderResults">${list.length?list.map(orderCard).join(''):'<div class="card empty">Заказов по условиям поиска нет</div>'}</div>`}
 function finance(){const t=all();let byEmp=orders.reduce((s,o)=>{const x=totals(o);s.salary+=x.salary;s.paid+=x.salaryPaid;return s},{salary:0,paid:0});let months={};orders.forEach(o=>{let m=(o.date||'').slice(0,7)||'Без даты';(months[m]??=[]).push(o)});el.innerHTML=`<h2>Финансы</h2><div class="metrics"><div class="metric"><span>Выручка (начислено)</span><strong>${r(t.revenue)}</strong></div><div class="metric"><span>Получено от клиентов</span><strong>${r(t.paid)}</strong></div><div class="metric"><span>Прибыль по заказам</span><strong class="green">${r(t.profit)}</strong></div><div class="metric"><span>К выплате механику</span><strong class="orange">${r(Math.max(0,byEmp.salary-byEmp.paid))}</strong></div></div><div class="card"><h3>Разбивка за всё время</h3>${[['Стоимость работ',t.work],['Продажа запчастей',t.partsSell],['Закупка запчастей',-t.partsCost],['Другие прямые расходы',-t.expenses],['Начисленная зарплата',-t.salary],['Прибыль до общих расходов',t.profit],['Не оплачено клиентами',t.revenue-t.paid],['Выплачено механику',t.salaryPaid]].map(([k,v])=>`<div class="statline"><span>${k}</span><b class="${v<0?'red':''}">${r(v)}</b></div>`).join('')}</div><h3>По месяцам (по дате заказов)</h3>${Object.entries(months).sort((a,b)=>b[0].localeCompare(a[0])).map(([m,arr])=>{const x=arr.reduce((a,o)=>{const t=totals(o);a.revenue+=t.revenue;a.profit+=t.profit;return a},{revenue:0,profit:0});return `<div class="card"><b>${esc(m)}</b><div class="statline"><span>Заказов</span><b>${arr.length}</b></div><div class="statline"><span>Выручка</span><b>${r(x.revenue)}</b></div><div class="statline"><span>Прибыль</span><b class="green">${r(x.profit)}</b></div></div>`}).join('')||'<div class="card empty">Нет данных</div>'}<p class="sub">Прибыль = работы + продажа запчастей − закупка − прямые расходы − начисленная зарплата. Аренда, налоги, коммунальные платежи и другие общие расходы сюда не входят. Это не остаток денег в кассе.</p>`}
@@ -200,12 +342,12 @@ function startNewOrder(previous) {
   };
   editId = 'new';
   render();
-  scrollTo(0,0);
+  document.getElementById('workspace').scrollTop = 0;
 }
-function openOrder(id){editId=id;render();scrollTo(0,0)}
-function fields(o){return `<div class="grid2"><div><label>Автомобиль *</label><input name="car" required placeholder="VW Tiguan 2018" value="${esc(o.car)}"></div><div><label>Госномер</label><input name="plate" placeholder="А123АА" value="${esc(o.plate)}"></div><div><label>Клиент</label><input name="client" placeholder="Имя" value="${esc(o.client)}"></div><div><label>Телефон</label><input name="phone" type="tel" value="${esc(o.phone)}"></div><div><label>Дата заказа</label><input name="date" type="date" value="${esc(o.date)}"></div><div><label>Статус</label><select name="status">${Object.entries(statuses).map(([k,v])=>`<option value="${k}" ${o.status===k?'selected':''}>${v}</option>`).join('')}</select></div></div><label>VIN</label><input name="vin" value="${esc(o.vin)}"><label>Комментарий / что сделать</label><textarea name="notes">${esc(o.notes)}</textarea>`}
+function openOrder(id){editId=id;render();document.getElementById('workspace').scrollTop = 0}
+function fields(o){return `<div class="grid2"><div><label>Автомобиль *</label><input name="car" required placeholder="VW Tiguan 2018" value="${esc(o.car)}"></div><div><label>Госномер</label><input name="plate" placeholder="А123АА" value="${esc(o.plate)}"></div><div><label>Клиент</label><input name="client" placeholder="Имя" value="${esc(o.client)}"></div><div><label>Телефон</label><input name="phone" type="tel" value="${esc(o.phone)}"></div><div class="date-field"><label>Дата заказа</label><input name="date" type="date" value="${esc(o.date)}"></div><div class="status-field"><label>Статус</label><select name="status">${Object.entries(statuses).map(([k,v])=>`<option value="${k}" ${o.status===k?'selected':''}>${v}</option>`).join('')}</select></div></div><label>VIN</label><input name="vin" value="${esc(o.vin)}"><label>Комментарий / что сделать</label><textarea name="notes">${esc(o.notes)}</textarea>`}
 function rowWork(x,i){return `<div class="item work"><div class="row between"><b>Работа ${i+1}</b><button class="btn tiny danger" data-remove="work:${i}">Удалить</button></div><label>Название работы</label><div class="work-name"><input data-key="name" value="${esc(x.name)}" placeholder="Замена колодок с обслуживанием" aria-label="Название работы" autocomplete="off"><div class="work-options" role="group" aria-label="Работы из прайса" hidden></div></div><div class="grid2"><div><label>Стоимость за шт., ₽</label><input type="number" min="0" step="0.01" data-key="price" placeholder="0" value="${optionalNumber(x.price)}"></div><div><label>Количество</label><input type="number" min="0.01" step="0.01" data-key="qty" value="${num(x.qty||1)}"></div><div><label>Исполнитель</label><select data-key="performer"><option value="owner" ${x.performer!=='employee'?'selected':''}>Я</option><option value="employee" ${x.performer==='employee'?'selected':''}>${esc(settings.employee)}</option></select></div><div><label>% сотруднику</label><input type="number" min="0" max="100" step="0.01" data-key="percent" placeholder="0" value="${optionalNumber(x.percent??settings.percent)}"></div></div></div>`}
-function rowPart(x,i){return `<div class="item part"><div class="row between"><b>Запчасть ${i+1}</b><button class="btn tiny danger" data-remove="part:${i}">Удалить</button></div><label>Название</label><input data-key="name" value="${esc(x.name)}" placeholder="Фильтр масляный"><div class="grid2"><div><label>Закупка за шт., ₽</label><input data-key="cost" type="number" min="0" step="0.01" placeholder="0" value="${optionalNumber(x.cost)}"></div><div><label>Продажа за шт., ₽</label><input data-key="sell" type="number" min="0" step="0.01" placeholder="0" value="${optionalNumber(x.sell)}"></div><div><label>Количество</label><input data-key="qty" type="number" min="0.01" step="0.01" value="${num(x.qty||1)}"></div><div><label>Статус запчасти</label><select data-key="state"><option value="needed" ${x.state==='needed'?'selected':''}>Нужно заказать</option><option value="ordered" ${x.state==='ordered'?'selected':''}>Заказана</option><option value="received" ${x.state==='received'?'selected':''}>Получена</option><option value="installed" ${x.state==='installed'?'selected':''}>Установлена</option></select></div></div></div>`}
+function rowPart(x,i){return `<div class="item part"><div class="row between"><b>Запчасть ${i+1}</b><button class="btn tiny danger" data-remove="part:${i}">Удалить</button></div><label>Название</label><input data-key="name" value="${esc(x.name)}" placeholder="Фильтр масляный"><div class="grid2"><div><label>Закупка за шт., ₽</label><input data-key="cost" type="number" min="0" step="0.01" placeholder="0" value="${optionalNumber(x.cost)}"></div><div><label>Продажа за шт., ₽</label><input data-key="sell" type="number" min="0" step="0.01" placeholder="0" value="${optionalNumber(x.sell)}"></div><div><label>Количество</label><input data-key="qty" type="number" min="0.01" step="0.01" value="${num(x.qty||1)}"></div><div class="part-status-field"><label>Статус запчасти</label><select data-key="state"><option value="needed" ${x.state==='needed'?'selected':''}>Нужно заказать</option><option value="ordered" ${x.state==='ordered'?'selected':''}>Заказана</option><option value="received" ${x.state==='received'?'selected':''}>Получена</option><option value="installed" ${x.state==='installed'?'selected':''}>Установлена</option></select></div></div></div>`}
 function rowExpense(x,i){return `<div class="item expense"><div class="row between"><b>Расход ${i+1}</b><button class="btn tiny danger" data-remove="expense:${i}">Удалить</button></div><div class="grid2"><div><label>Название</label><input data-key="name" value="${esc(x.name)}" placeholder="Расходники"></div><div><label>Сумма, ₽</label><input data-key="amount" type="number" min="0" step="0.01" placeholder="0" value="${optionalNumber(x.amount)}"></div></div></div>`}
 function renderEditor(){const o=editId==='new'?newOrderDraft:orders.find(o=>o.id===editId);if(!o){editId=null;render();return}el.innerHTML=`<div class="row between"><h2>${editId==='new'?'Новый заказ':'Редактирование заказа'}</h2>${btn('Назад','cancel','tiny')}</div>${editId !== 'new' ? btn('Как в прошлый раз','repeat','repeat-order') : ''}<form id="editor"><div class="card"><h3>Автомобиль и клиент</h3>${fields(o)}</div><section class="section"><div class="sectionhead"><h3>Работы</h3>${btn('+ Работа','addWork','tiny')}</div><div id="works">${(o.works||[]).map(rowWork).join('')}</div></section><section class="section"><div class="sectionhead"><h3>Запчасти</h3>${btn('+ Запчасть','addPart','tiny')}</div><div id="parts">${(o.parts||[]).map(rowPart).join('')}</div></section><section class="section"><div class="sectionhead"><h3>Прямые расходы</h3>${btn('+ Расход','addExpense','tiny')}</div><div id="expenses">${(o.expenses||[]).map(rowExpense).join('')}</div></section><div class="card"><h3>Оплаты</h3><div class="grid2"><div><label>Клиент уже оплатил, ₽</label><input name="paid" type="number" min="0" step="0.01" placeholder="0" value="${optionalNumber(o.paid)}"></div><div><label>Уже выплачено механику, ₽</label><input name="salaryPaid" type="number" min="0" step="0.01" placeholder="0" value="${optionalNumber(o.salaryPaid)}"></div></div><p class="sub">Суммы накопительные, не отдельные платежи.</p></div><div class="card" id="estimate"></div><button class="btn primary full" type="submit">💾 Сохранить заказ</button>${editId!=='new'?`<button type="button" class="btn danger full" style="margin-top:12px" data-action="delete">Удалить заказ</button>`:''}</form>`;document.getElementById('editor').addEventListener('input',estimate);document.getElementById('editor').addEventListener('change',estimate);document.getElementById('editor').addEventListener('submit',submitOrder);estimate()}
 function gather(){const form=document.getElementById('editor'),f=new FormData(form),collect=(selector,keys)=>[...form.querySelectorAll(selector)].map(node=>Object.fromEntries(keys.map(k=>[k,node.querySelector(`[data-key="${k}"]`)?.value||'']))).filter(x=>Object.values(x).some(x=>String(x).trim()));return {id:editId==='new'?uid():editId,car:(f.get('car')||'').trim(),plate:(f.get('plate')||'').trim(),client:(f.get('client')||'').trim(),phone:(f.get('phone')||'').trim(),vin:(f.get('vin')||'').trim(),date:f.get('date')||today(),status:f.get('status')||'working',notes:(f.get('notes')||'').trim(),paid:num(f.get('paid')),salaryPaid:num(f.get('salaryPaid')),works:collect('.work',['name','price','qty','performer','percent']).filter(x=>x.name||num(x.price)).map(x=>({...x,price:num(x.price),qty:num(x.qty),percent:num(x.percent)})),parts:collect('.part',['name','cost','sell','qty','state']).filter(x=>x.name||num(x.cost)||num(x.sell)).map(x=>({...x,cost:num(x.cost),sell:num(x.sell),qty:num(x.qty)})),expenses:collect('.expense',['name','amount']).filter(x=>x.name||num(x.amount)).map(x=>({...x,amount:num(x.amount)}))}}
