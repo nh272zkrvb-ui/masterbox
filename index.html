@@ -364,14 +364,36 @@ function submitOrder(event) {
   const nextOrders = editId === 'new' ? [...orders, order] : orders.map(item => item.id === order.id ? order : item);
   if (save(nextOrders)) nav('orders');
 }
-function changeRows(type){const map={addWork:['works',rowWork,{name:'',price:0,qty:1,performer:'owner',percent:settings.percent}],addPart:['parts',rowPart,{name:'',cost:0,sell:0,qty:1,state:'needed'}],addExpense:['expenses',rowExpense,{name:'',amount:0}]};const [id,func,item]=map[type];const parent=document.getElementById(id),i=parent.children.length;parent.insertAdjacentHTML('beforeend',func(item,i));estimate()}
+const rowLabels = {work:'Работа', part:'Запчасть', expense:'Расход'};
+function renumberRows(rows, kind) {
+  [...rows.children].forEach((node, index) => {
+    node.querySelector('b').textContent = rowLabels[kind] + ' ' + (index + 1);
+    node.querySelector('[data-remove]').dataset.remove = kind + ':' + index;
+  });
+}
+function changeRows(type) {
+  const map = {
+    addWork: ['works', rowWork, {name:'', price:0, qty:1, performer:'owner', percent:settings.percent}],
+    addPart: ['parts', rowPart, {name:'', cost:0, sell:0, qty:1, state:'needed'}],
+    addExpense: ['expenses', rowExpense, {name:'', amount:0}]
+  };
+  const [id, renderRow, item] = map[type];
+  const parent = document.getElementById(id);
+  if (type === 'addWork') {
+    parent.insertAdjacentHTML('afterbegin', renderRow(item, 0));
+    renumberRows(parent, 'work');
+  } else {
+    parent.insertAdjacentHTML('beforeend', renderRow(item, parent.children.length));
+  }
+  estimate();
+}
 function fileDownload(name,content,type){const a=document.createElement('a'),url=URL.createObjectURL(new Blob([content],{type}));a.href=url;a.download=name;document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(url),5000)}
 function backup(){fileDownload(`autoservice-backup-${today()}.json`,JSON.stringify({format:'atelier_v1',exportedAt:new Date().toISOString(),settings,orders},null,2),'application/json')}
 const csvCell=s=>'"'+String(s??'').replace(/"/g,'""')+'"';
 function csv(name,rows){const head=Object.keys(rows[0]||{}),lines=[head,...rows.map(row=>head.map(k=>row[k]))];fileDownload(name,'\ufeff'+lines.map(row=>row.map(csvCell).join(';')).join('\r\n'),'text/csv;charset=utf-8')}
 function exportCsv(){csv(`заказы-${today()}.csv`,orders.map(o=>{const t=totals(o);return {дата:o.date,авто:o.car,номер:o.plate,клиент:o.client,телефон:o.phone,VIN:o.vin,статус:statuses[o.status],выручка:t.revenue,оплачено:t.paid,закупка:t.partsCost,прямые_расходы:t.expenses,начислено_механику:t.salary,выплачено_механику:t.salaryPaid,прибыль:t.profit,комментарий:o.notes}}));csv(`работы-${today()}.csv`,orders.flatMap(o=>(o.works||[]).map(x=>({дата:o.date,авто:o.car,номер:o.plate,работа:x.name,цена:x.price,количество:x.qty,сумма:num(x.price)*num(x.qty),исполнитель:x.performer==='employee'?settings.employee:'Владелец',процент_механику:x.performer==='employee'?x.percent:0}))));csv(`запчасти-${today()}.csv`,orders.flatMap(o=>(o.parts||[]).map(x=>({дата:o.date,авто:o.car,номер:o.plate,запчасть:x.name,закупка_шт:x.cost,продажа_шт:x.sell,количество:x.qty,статус:x.state}))))}
 function handle(action){if(action==='new')newOrder();else if(action==='repeat'){const previous=orders.find(order=>order.id===editId);if(previous)startNewOrder(previous)}else if(action==='cancel')nav('orders');else if(action==='allOrders')nav('orders');else if(action==='backup')backup();else if(action==='csv')exportCsv();else if(action==='import')document.getElementById('importFile').click();else if(action==='saveSettings'){const employee=document.getElementById('employee').value.trim()||'Механик';const percent=Math.min(100,num(document.getElementById('percent').value));if(save(orders,{employee,percent}))alert('Настройки сохранены')}else if(['addWork','addPart','addExpense'].includes(action))changeRows(action);else if(action==='delete'){if(confirm('Удалить заказ без возможности отмены? Сначала сделай резервную копию.')){if(save(orders.filter(o=>o.id!==editId)))nav('orders')}}}
-document.body.addEventListener('click',e=>{const rem=e.target.closest('[data-remove]');if(rem){const [kind,index]=rem.dataset.remove.split(':'),selector={work:'#works',part:'#parts',expense:'#expenses'}[kind],rows=document.querySelector(selector);rows.children[Number(index)]?.remove();[...rows.children].forEach((node,i)=>{node.querySelector('b').textContent=({work:'Работа ',part:'Запчасть ',expense:'Расход '}[kind])+(i+1);node.querySelector('[data-remove]').dataset.remove=kind+':'+i});estimate();return}const a=e.target.closest('[data-action]');if(a){e.preventDefault();handle(a.dataset.action);return}const o=e.target.closest('[data-open]');if(o){openOrder(o.dataset.open);return}const f=e.target.closest('[data-filter]');if(f){filter=f.dataset.filter;orderList();return}const n=e.target.closest('[data-tab]');if(n){nav(n.dataset.tab);return}});
+document.body.addEventListener('click',e=>{const rem=e.target.closest('[data-remove]');if(rem){e.preventDefault();const [kind,index]=rem.dataset.remove.split(':'),selector={work:'#works',part:'#parts',expense:'#expenses'}[kind],rows=document.querySelector(selector);rows.children[Number(index)]?.remove();renumberRows(rows,kind);estimate();return}const a=e.target.closest('[data-action]');if(a){e.preventDefault();handle(a.dataset.action);return}const o=e.target.closest('[data-open]');if(o){openOrder(o.dataset.open);return}const f=e.target.closest('[data-filter]');if(f){filter=f.dataset.filter;orderList();return}const n=e.target.closest('[data-tab]');if(n){nav(n.dataset.tab);return}});
 document.getElementById('addTop').onclick=newOrder;
 document.body.addEventListener('input',e=>{if(e.target.id==='search'){search=e.target.value;let list=orders.filter(o=>(filter==='all'||o.status===filter)&&`${o.car} ${o.client} ${o.plate} ${o.phone} ${o.vin}`.toLowerCase().includes(search.toLowerCase())).sort((a,b)=>b.date.localeCompare(a.date));document.getElementById('orderResults').innerHTML=list.length?list.map(orderCard).join(''):'<div class="card empty">Ничего не найдено</div>'}});
 document.getElementById('importFile').addEventListener('change',async e=>{const file=e.target.files[0];if(!file)return;try{let data=JSON.parse(await file.text());if(data?.version===1)data={format:'atelier_v1',orders:migrateLegacy(data.orders),settings:defaults};if(data?.format!=='atelier_v1'||!Array.isArray(data.orders)||!data.settings||!validBackup(data.orders))throw Error('Неверный формат резервной копии');if(!confirm(`Восстановить ${data.orders.length} заказов? Текущие данные будут ЗАМЕНЕНЫ.`))return;if(!save(data.orders,{...defaults,...data.settings},true))return;nav('home');alert('Копия восстановлена')}catch(err){alert('Ошибка импорта: '+err.message)}finally{e.target.value=''}});
